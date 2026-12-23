@@ -243,8 +243,8 @@ impl App {
 
     /// Write an `.sbs` package (the graph on screen and everything else of the package).
     fn save_sbs(&mut self, p: PathBuf) {
-        self.goto_root();
-        match write_sbs_package(&self.g, p) {
+        let Some(root) = self.package_root(self.pkg_active) else { return };
+        match write_sbs_package(&root, p) {
             Ok(p) => {
                 self.status(format!("Saved {}", p.display()), true);
                 self.push_recent(&p);
