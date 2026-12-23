@@ -227,9 +227,9 @@ impl App {
 
     /// Write an `.sbs` package (the graph on screen and everything else of the package).
     fn save_sbs(&mut self, p: PathBuf) {
-        let Some(root) = self.package_root(self.pkg_active) else { return };
+        self.goto_root();
         let p = if is_sbs(&p) { p } else { p.with_extension("sbs") };
-        let text = match native::save_text(&root) {
+        let text = match native::save_text(&self.g) {
             Ok(t) => t,
             Err(e) => return self.status(format!("Save failed: {e}"), false),
         };
