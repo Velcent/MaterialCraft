@@ -2037,6 +2037,7 @@ fn node_size_d(n: &Node, ins: &BTreeMap<String, (usize, usize)>, ctx: &Ctx) -> (
     let get = |k: &str, d: f32| n.nums.get(k).copied().unwrap_or(d);
     let mode = get("osize_mode", 0.0).round() as i32;
     let rel = get("osize_rel", 0.0).round().clamp(-12.0, 12.0) as i32;
+    let rel_h = get("osize_rel_h", rel as f32).round().clamp(-12.0, 12.0) as i32;
     let (bw, bh) = match mode {
         2 => {
             let e = get("osize_abs", 9.0).round().clamp(4.0, 13.0) as u32;
@@ -2051,7 +2052,7 @@ fn node_size_d(n: &Node, ins: &BTreeMap<String, (usize, usize)>, ctx: &Ctx) -> (
         1 => (ctx.size, ctx.height),
         _ => ins.get("in").or_else(|| ins.get("bg")).or_else(|| ins.values().next()).copied().unwrap_or((ctx.size, ctx.height)),
     };
-    let shift = |b: usize| -> usize {
+    let shift = |b: usize, rel: i32| -> usize {
         if mode != 2 && rel != 0 {
             let v = if rel > 0 { b << rel } else { (b >> (-rel)).max(1) };
             v.clamp(16.min(b), 8192)
@@ -2059,7 +2060,7 @@ fn node_size_d(n: &Node, ins: &BTreeMap<String, (usize, usize)>, ctx: &Ctx) -> (
             b
         }
     };
-    (shift(bw).clamp(1, 8192), shift(bh).clamp(1, 8192))
+    (shift(bw, rel).clamp(1, 8192), shift(bh, rel_h).clamp(1, 8192))
 }
 
 fn eval_node_out(g: &Graph, id: u32, out: Option<&str>, ctx: &Ctx, ext: &[Option<Rc<Lazy>>], cache: &mut Cache) -> Result<Rc<Tex>, Error> {

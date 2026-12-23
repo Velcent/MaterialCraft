@@ -338,7 +338,7 @@ pub fn split_path(p: &str) -> (String, Option<String>) {
         Some((g, q)) => (g, Some(q)),
         None => (body, None),
     };
-    let dep = query.and_then(|q| q.split('&').find_map(|kv| kv.strip_prefix("dependency=")).map(str::to_string));
+    let dep = query.and_then(|q| q.split('&').find_map(|kv| kv.strip_prefix("dependency="))).and_then(|d| d.split_whitespace().next()).map(str::to_string);
     (graph.trim_matches('/').to_string(), dep)
 }
 
