@@ -2335,7 +2335,9 @@ fn eval_res(g: &Graph, id: u32, out: Option<&str>, ctx: &Ctx, ext: &[Option<Rc<L
                 for (slot, l) in &ins_l {
                     ins.insert(slot.clone(), l.tex()?);
                 }
-                if ins.values().any(|t| t.w != sz.0 || t.h != sz.1) {
+                let raw_crop = matches!(n.kind.as_str(), "x_crop" | "x_crop_grayscale" | "x_multi_crop" | "x_multi_crop_grayscale")
+                    && n.nums.get("filtering").copied().unwrap_or(0.0).round() as i32 == 1;
+                if !raw_crop && ins.values().any(|t| t.w != sz.0 || t.h != sz.1) {
                     for t in ins.values_mut() {
                         if t.w != sz.0 || t.h != sz.1 {
                             *t = Rc::new(ops::resize_to(t, sz.0, sz.1));
